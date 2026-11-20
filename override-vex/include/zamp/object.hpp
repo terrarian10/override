@@ -3,7 +3,6 @@
 
 #include "zamp/state.hpp"
 
-#include <map>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -15,13 +14,15 @@ namespace amp {
 	// Sensors
 	struct objectSensors {};
 
-	// WHy is this called object and not mechanism or subsystem oR SOMETHING
+	// WHy is this called object and not mechanism or subsystem oR SOMETHING. I
+	// named it tf am i doin
 	class object {
 	public:
 		explicit object( // Initialize it
 		    std::string mechName,
-		    std::map<std::string, std::vector<amp::motor>>& motors,
-		    std::map<std::string, std::vector<amp::airCylinder>>& airs,
+		    std::unordered_map<std::string, std::vector<amp::motor>>& motors,
+		    std::unordered_map<std::string, std::vector<amp::airCylinder>>&
+		        airs,
 		    objectSensors& sensors)
 		    : mechName(std::move(mechName))
 		    , motors(motors)
@@ -59,8 +60,8 @@ namespace amp {
 		amp::state& getActiveState() { return *states.at(activeState); }
 
 		const std::string& getActiveStateId() const { return activeState; }
-		std::map<std::string, std::vector<amp::motor>>& motors;
-		std::map<std::string, std::vector<amp::airCylinder>>& airs;
+		std::unordered_map<std::string, std::vector<amp::motor>>& motors;
+		std::unordered_map<std::string, std::vector<amp::airCylinder>>& airs;
 
 	private:
 		objectSensors& sensors;
@@ -68,7 +69,7 @@ namespace amp {
 		std::string mechName;
 		std::string activeState;
 
-		std::map<std::string, std::unique_ptr<amp::state>> states;
+		std::unordered_map<std::string, std::unique_ptr<amp::state>> states;
 	};
 
 }

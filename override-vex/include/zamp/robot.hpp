@@ -14,7 +14,7 @@ namespace amp {
 		    : chassis(chassis)
 		    , mechs(mechs) {}
 		// Tank drive
-		void tank_drive(int left, int right) {
+		void tank_drive(float left, float right) {
 			chassis.addVolts(12000, 12000);
 			chassis.tank(left, right);
 		}

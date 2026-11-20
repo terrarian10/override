@@ -63,6 +63,7 @@ namespace amp {
 				                            // well
 			return 1;
 		}
+		void set_rotation(int value) { item.set_zero_position(value); }
 
 	private:
 		pros::Motor item;

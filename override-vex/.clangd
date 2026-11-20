@@ -1,0 +1,4 @@
+CompileFlags:
+  Compiler: arm-none-eabi-g++
+  Add:
+    - --target=arm-none-eabi

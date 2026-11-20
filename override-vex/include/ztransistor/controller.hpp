@@ -10,9 +10,9 @@
 // #include "virtualController.hpp"
 namespace amp {
 
-	class init_controller_c : public command {
+	class initController : public command {
 	public:
-		explicit init_controller_c(virtualController& vc)
+		explicit initController(virtualController& vc)
 		    : vc(vc) {};
 		bool run() override {
 			for (auto& i : digital_buttons) {
@@ -25,10 +25,10 @@ namespace amp {
 		virtualController& vc;
 	};
 
-	class update_controller_c : public command {
+	class updateController : public command {
 	public:
-		explicit update_controller_c(virtualController& vc,
-		                             pros::Controller& controller)
+		explicit updateController(virtualController& vc,
+		                          pros::Controller& controller)
 		    : vc(vc)
 		    , controller(controller) {}
 
@@ -46,19 +46,21 @@ namespace amp {
 			// joysticks
 			vc.set_joystick(
 			    pros::E_CONTROLLER_ANALOG_LEFT_Y,
-			    controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y));
+			    controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y) /
+			        127.0f);
 			vc.set_joystick(
 			    pros::E_CONTROLLER_ANALOG_RIGHT_Y,
-			    controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y));
+			    controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y) /
+			        127.0f);
 			vc.set_joystick(
 			    pros::E_CONTROLLER_ANALOG_LEFT_X,
-			    controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X));
+			    controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_X) /
+			        127.0f);
 			vc.set_joystick(
 			    pros::E_CONTROLLER_ANALOG_RIGHT_X,
-			    controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X));
-
-			// continuous “always running” command → don't finish
-			return false;
+			    controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X) /
+			        127.0f);
+			return true;
 		}
 
 	private:
@@ -66,11 +68,11 @@ namespace amp {
 		pros::Controller& controller;
 	};
 
-	class set_controller_button_c : public command {
+	class setControllerButton : public command {
 	public:
-		explicit set_controller_button_c(virtualController& vc,
-		                                 pros::controller_digital_e_t item,
-		                                 bool value)
+		explicit setControllerButton(virtualController& vc,
+		                             pros::controller_digital_e_t item,
+		                             bool value)
 		    : vc(vc)
 		    , item(item)
 		    , value(value) {};
@@ -86,11 +88,11 @@ namespace amp {
 		bool value;
 		pros::controller_digital_e_t item;
 	};
-	class set_controller_analog_c : public command {
+	class setControllerJoystick : public command {
 	public:
-		explicit set_controller_analog_c(virtualController& vc,
-		                                 pros::controller_analog_e_t item,
-		                                 float value)
+		explicit setControllerJoystick(virtualController& vc,
+		                               pros::controller_analog_e_t item,
+		                               float value)
 		    : vc(vc)
 		    , item(item)
 		    , value(value) {};

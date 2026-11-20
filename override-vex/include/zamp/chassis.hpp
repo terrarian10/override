@@ -6,6 +6,7 @@
 #include "zamp/math.hpp"
 #include "zamp/motor.hpp"
 #include <cstdint>
+#include <iterator>
 #include <map>
 #include <numbers>
 #include <optional>
@@ -38,11 +39,11 @@ namespace amp {
 	public:
 		explicit chassis(std::vector<amp::motor>& leftWheels,
 		                 std::vector<amp::motor>& rightWheels,
-		                 chassisSensors& chassisSensors,
+		                 chassisSensors& sensors,
 		                 motionController moveCtrl)
 		    : leftWheels(leftWheels)
 		    , rightWheels(rightWheels)
-		    , chassisSensors(chassisSensors)
+		    , sensors(sensors)
 		    , moveCtrl(moveCtrl) {
 
 		    };
@@ -52,7 +53,7 @@ namespace amp {
 		amp::motionController getCtrl() { return moveCtrl; }
 
 		// Tank Drive command, multiplies both sides of DT by given value
-		int tank(std::int32_t left, std::int32_t right) {
+		int tank(float left, float right) {
 			for (auto& i : leftWheels) {
 				i.mod(left);
 			}
@@ -99,13 +100,13 @@ namespace amp {
 		std::map<int, int> getMotors() {
 			std::map<int, int> toRet;
 			for (auto& motor : leftWheels) {
-				toRet[motor.get(motorStats::PORT)] =
-				    motor.get(motorStats::SPEED);
+				toRet[motor.get(motorStats::PORT)] = motor.getAppliedVoltage();
 			}
 			for (auto& motor : rightWheels) {
-				toRet[motor.get(motorStats::PORT)] =
-				    motor.get(motorStats::SPEED);
+				toRet[motor.get(motorStats::PORT)] = motor.getAppliedVoltage();
 			}
+			std::cout << std::prev(toRet.end())->first << " "
+			          << std::prev(toRet.end())->second << "\n";
 			return toRet;
 		}
 
@@ -135,10 +136,10 @@ namespace amp {
 
 		// Odom handler
 		void odomTick() {
-			double forward = chassisSensors.vertical.rotToCm();
-			double sideways = chassisSensors.horizontal.rotToCm();
+			double forward = sensors.vertical.rotToCm();
+			double sideways = sensors.horizontal.rotToCm();
 
-			double imuHeading = chassisSensors.imu.get_heading();
+			double imuHeading = sensors.imu.get_heading();
 
 			double theta = amp::constrainAngle(
 			    90.0 - imuHeading); // useable theta for math
@@ -152,10 +153,10 @@ namespace amp {
 			double dThetaRad = dTheta * (std::numbers::pi / 180.0);
 
 			// How far bot has gone forward
-			dForward -= chassisSensors.vertical.getOffset() * dThetaRad;
+			dForward -= sensors.vertical.getOffset() * dThetaRad;
 
 			// How far bot has gone to side
-			dSideways -= chassisSensors.horizontal.getOffset() * dThetaRad;
+			dSideways -= sensors.horizontal.getOffset() * dThetaRad;
 
 			double avgTheta = oldMovement.theta + dTheta / 2.0;
 
@@ -185,7 +186,7 @@ namespace amp {
 		// Initialize chassis variables
 		std::vector<amp::motor>& leftWheels;
 		std::vector<amp::motor>& rightWheels;
-		chassisSensors& chassisSensors;
+		chassisSensors& sensors;
 		motionController moveCtrl;
 		amp::pose pos{};
 		amp::pose odomEstimate{};

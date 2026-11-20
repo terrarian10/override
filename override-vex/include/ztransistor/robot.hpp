@@ -1,12 +1,11 @@
-#include "zamp/chassis.hpp"
 #include "zamp/consts.hpp"
-#include "zamp/math.hpp"
 #include "zamp/robot.hpp"
+#include "zamp/virtualController.hpp"
 #include "ztransistor/consts.hpp"
 #include "ztransistor/main.hpp"
 #include <cmath>
 namespace amp {
-	class moveToPose : amp::command {
+	class moveToPose : public amp::command {
 	public:
 		moveToPose(amp::pose pose,
 		           amp::robot& robot,
@@ -30,7 +29,7 @@ namespace amp {
 		std::pair<double, double> threshold;
 		amp::motionSettings settings;
 	};
-	class setState : amp::command {
+	class setState : public amp::command {
 	public:
 		setState(std::string state, std::string mech, amp::robot& robot)
 		    : robot(robot)
@@ -46,5 +45,38 @@ namespace amp {
 		amp::robot& robot;
 		std::string state;
 		std::string mech;
+	};
+	class tankDrive : public amp::command {
+	public:
+		tankDrive(amp::virtualController& control, amp::robot& robot)
+		    : robot(robot)
+		    , control(control) {}
+
+		bool run() {
+			robot.tank_drive(
+			    control.get_joystick(pros::E_CONTROLLER_ANALOG_LEFT_Y),
+			    control.get_joystick(pros::E_CONTROLLER_ANALOG_RIGHT_Y));
+			std::cout << control.get_joystick(pros::E_CONTROLLER_ANALOG_LEFT_Y)
+			          << control.get_joystick(pros::E_CONTROLLER_ANALOG_RIGHT_Y)
+			          << "\n";
+			return true;
+		}
+
+	private:
+		amp::robot& robot;
+		amp::virtualController& control;
+	};
+	class updateBot : public amp::command {
+	public:
+		updateBot(amp::robot& robot)
+		    : robot(robot) {}
+
+		bool run() {
+			robot.updateBot();
+			return true;
+		}
+
+	private:
+		amp::robot& robot;
 	};
 }

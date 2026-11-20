@@ -593,7 +593,8 @@
     },
     "upload_options": {
       "description": "Schitzophrenia",
-      "icon": "power"
+      "icon": "power",
+      "slot": 2
     },
     "use_early_access": false
   }

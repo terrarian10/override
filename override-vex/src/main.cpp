@@ -2,13 +2,17 @@
 #include "pros/imu.hpp"
 #include "pros/misc.h"
 #include "pros/misc.hpp"
-#include "pros/motors.hpp"
+#include "pros/rtos.hpp"
 #include "zamp/chassis.hpp"
-#include "zamp/consts.hpp"
 #include "zamp/motor.hpp"
 #include "zamp/object.hpp"
 #include "zamp/odometry.hpp"
 #include "zamp/robot.hpp"
+#include "zamp/virtualController.hpp"
+#include "ztransistor/controller.hpp"
+#include "ztransistor/main.hpp"
+#include "ztransistor/robot.hpp"
+
 #include <vector>
 
 /**
@@ -17,10 +21,8 @@
  * All other competition modes are blocked by initialize; it is recommended
  * to keep execution time for this mode under a few seconds.
  */
-void initialize() {
-	pros::lcd::initialize();
-	pros::lcd::set_text(1, "Hello PROS User!");
-}
+void initialize() { pros::lcd::initialize(); }
+
 // Odom/ChassisSensors
 amp::odometryWheel vert(1, amp::WHEELS::IN_2_OMNI, 0);
 amp::odometryWheel horiz(1, amp::WHEELS::IN_2_OMNI, 0);
@@ -29,8 +31,8 @@ amp::chassisSensors chassisSensors{ .vertical = vert,
                                     .horizontal = horiz,
                                     .imu = imu };
 // DT
-std::vector<amp::motor> leftDT({ 1, 2, 3 });
-std::vector<amp::motor> rightDT({ 1, 2, 3 });
+std::vector<amp::motor> leftDT({ -10, -9 });
+std::vector<amp::motor> rightDT({ 20, 19 });
 
 // Motion Controller
 amp::motionController moveCtrl{};
@@ -39,6 +41,9 @@ amp::motionController moveCtrl{};
 std::vector<amp::object> mechanisms;
 amp::chassis dt(leftDT, rightDT, chassisSensors, moveCtrl);
 amp::robot bot(dt, mechanisms);
+
+// CommandHandler
+amp::Scheduler opCommands;
 
 /**
  * Runs while the robot is in the disabled state of Field Management System or
@@ -85,16 +90,16 @@ void autonomous() {}
  * task, not resume it from where it left off.
  */
 void opcontrol() {
-	pros::Controller master(pros::E_CONTROLLER_MASTER);
-	pros::Motor testmotor(1);
-	if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {}
+	pros::Controller initialMaster(pros::E_CONTROLLER_MASTER);
+	amp::virtualController master;
+	opCommands.enqueue<amp::initController>(master);
+	opCommands.enqueue<amp::group_repeat_cmd>(
+	    amp::updateController(master, initialMaster),
+	    amp::tankDrive(master, bot),
+	    amp::updateBot(bot));
 	while (true) {
-		if (master.get_digital(pros::E_CONTROLLER_DIGITAL_UP)) {
-			testmotor.move_voltage(12000);
-		} else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)) {
-			testmotor.move_voltage(-12000);
-		} else {
-			testmotor.move_voltage(0);
-		}
+		opCommands.tick();
+
+		pros::delay(20);
 	}
 }

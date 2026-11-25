@@ -12,9 +12,10 @@
 #include "ztransistor/controller.hpp"
 #include "ztransistor/main.hpp"
 #include "ztransistor/robot.hpp"
-
+#include <unordered_map>
 #include <vector>
-
+using mmg = std::unordered_map<std::string, std::vector<amp::motor>>;
+using mag = std::unordered_map<std::string, std::vector<amp::airCylinder>>;
 /**
  * Runs initialization code. This occurs as soon as the program is started.
  *
@@ -61,7 +62,14 @@ void disabled() {}
  * This task will exit when the robot is enabled and autonomous or opcontrol
  * starts.
  */
-void competition_initialize() {}
+mmg liftMotors{
+	{ "Test", std::vector<amp::motor>{ amp::motor(1, pros::MotorGears::blue) } }
+};
+mag liftAirs{ { "Test", std::vector<amp::airCylinder>{} } };
+amp::objectSensors liftSensors{};
+void competition_initialize() {
+	mechanisms.emplace_back("lift", liftMotors, liftAirs, liftSensors);
+}
 
 /**
  * Runs the user autonomous code. This function will be started in its own task

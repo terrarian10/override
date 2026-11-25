@@ -1,4 +1,5 @@
 #pragma once
+#include "pros/abstract_motor.hpp"
 #include "pros/motors.hpp"
 #include <cmath>
 #include <cstdint>
@@ -10,8 +11,8 @@ namespace amp {
 	// Motor class
 	class motor {
 	public:
-		motor(int port)
-		    : item(port)
+		motor(int port, const pros::MotorGears gearset = pros::MotorGears::blue)
+		    : item(port, gearset)
 		    , voltage(0) {};
 
 		/*

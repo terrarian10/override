@@ -32,6 +32,14 @@ namespace amp {
 		// How to properly kill
 		virtual ~object() = default;
 
+		// Disable copying
+		object(const object&) = delete;
+		object& operator=(const object&) = delete;
+
+		// Enable moving
+		object(object&&) = default;
+		object& operator=(object&&) = delete;
+
 		// Add a state to the list of possible states. You gotta to this schitzo
 		// stuff because of funny inheritance messer-upery
 		template<typename T, typename... Args>

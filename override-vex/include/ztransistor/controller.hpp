@@ -39,7 +39,6 @@ namespace amp {
 				if (!vc.get_button(i) && controller.get_digital(i)) {
 					vc.addNewPress(i);
 				}
-				// std::cout << controller.get_digital_new_press(i);
 				vc.set_button(i, controller.get_digital(i));
 			}
 

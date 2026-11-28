@@ -13,31 +13,38 @@ namespace amp {
 		    std::unordered_map<std::string, std::vector<amp::airCylinder>>&
 		        airs,
 		    float& t_height)
-		    : state("state", motors, airs)
+		    : state(motors, airs)
 		    , t_height(t_height) {
-			for (auto& mot : motors["main_lift"]) {
+			for (auto& mot : motors["lift"]) {
 				mot.set_rotation(0);
 			}
 		}
 		void activate() override {
-			if (height < t_height) {
+			if (height < t_height - 160) {
 				for (auto& v : getMotors()) {
 					for (auto& mot : v.second) {
-						mot.set(12000);
+						mot.set(6000);
+					}
+				}
+			} else if (height > t_height + 160) {
+				for (auto& v : getMotors()) {
+					for (auto& mot : v.second) {
+						mot.set(-6000);
+					}
+				}
+			} else {
+				for (auto& v : getMotors()) {
+					for (auto& mot : v.second) {
+						mot.set(0);
 					}
 				}
 			}
-			if (height > t_height) {
-				for (auto& v : getMotors()) {
-					for (auto& mot : v.second) {
-						mot.set(-12000);
-					}
-				}
-			}
+			std::cout << "Current height: " << height
+			          << "Target Height: " << t_height << std::endl;
 		}
 		void gatherData() override {
-			height += motor("mainLift", 0).get(motorStats::ROTATION) + oldR;
-			oldR = motor("mainLift", 0).get(motorStats::ROTATION);
+			height +=
+			    motor("lift", 0).get(motorStats::ROTATION) / 1000.0f + oldR;
 		}
 
 	private:

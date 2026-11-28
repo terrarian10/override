@@ -4,13 +4,15 @@
 #include "zamp/consts.hpp"
 #include "zamp/motor.hpp"
 #include "zamp/object.hpp"
+#include <unordered_map>
 #include <vector>
 namespace amp {
 	// Robot
 	class robot {
 	public:
 		// Init robot
-		explicit robot(amp::chassis& chassis, std::vector<amp::object>& mechs)
+		explicit robot(amp::chassis& chassis,
+		               std::unordered_map<std::string, amp::object>& mechs)
 		    : chassis(chassis)
 		    , mechs(mechs) {}
 		// Tank drive
@@ -22,9 +24,7 @@ namespace amp {
 		// Which calls the mechanisms,,, set state... oh wow this is so much
 		// code to do so little
 		void setState(std::string mech, std::string state) {
-			for (auto& m : mechs) {
-				if (m.getName() == mech) { m.setState(state); }
-			}
+			mechs.at(mech).setState(state);
 		}
 		// WEEEEEEEEEEE speeeed
 		void moveToPose(amp::pose poseTo, amp::moveSettings settings) {
@@ -33,12 +33,19 @@ namespace amp {
 			chassis.driveTo(poseTo, settings);
 		}
 
+		// Update Mechanisms
+		void updateMechs() {
+			for (auto& [_, obj] : mechs) {
+				obj.update();
+			}
+		}
+
 		// Take planned movements n make em real
 		void updateBot() {
 			for (auto& mot : chassis.getMotors()) {
 				pros::Motor(mot.first).move_voltage(mot.second);
 			}
-			for (auto& obj : mechs) {
+			for (auto& [_, obj] : mechs) {
 				for (auto& section : obj.motors) {
 					for (auto& mot : section.second) {
 						mot.setObject();
@@ -60,6 +67,6 @@ namespace amp {
 
 	private:
 		amp::chassis& chassis;
-		std::vector<amp::object>& mechs;
+		std::unordered_map<std::string, amp::object>& mechs;
 	};
 }

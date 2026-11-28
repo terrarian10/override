@@ -3,6 +3,7 @@
 #include "pros/misc.h"
 #include "pros/misc.hpp"
 #include "pros/rtos.hpp"
+#include "states/liftState.cpp"
 #include "zamp/chassis.hpp"
 #include "zamp/motor.hpp"
 #include "zamp/object.hpp"
@@ -16,13 +17,6 @@
 #include <vector>
 using mmg = std::unordered_map<std::string, std::vector<amp::motor>>;
 using mag = std::unordered_map<std::string, std::vector<amp::airCylinder>>;
-/**
- * Runs initialization code. This occurs as soon as the program is started.
- *
- * All other competition modes are blocked by initialize; it is recommended
- * to keep execution time for this mode under a few seconds.
- */
-void initialize() { pros::lcd::initialize(); }
 
 // Odom/ChassisSensors
 amp::odometryWheel vert(1, amp::WHEELS::IN_2_OMNI, 0);
@@ -39,7 +33,7 @@ std::vector<amp::motor> rightDT({ 20, 19 });
 amp::motionController moveCtrl{};
 
 // Mechanisms
-std::vector<amp::object> mechanisms;
+std::unordered_map<std::string, amp::object> mechanisms;
 amp::chassis dt(leftDT, rightDT, chassisSensors, moveCtrl);
 amp::robot bot(dt, mechanisms);
 
@@ -62,52 +56,69 @@ void disabled() {}
  * This task will exit when the robot is enabled and autonomous or opcontrol
  * starts.
  */
-mmg liftMotors{
-	{ "Test", std::vector<amp::motor>{ amp::motor(1, pros::MotorGears::blue) } }
-};
-mag liftAirs{ { "Test", std::vector<amp::airCylinder>{} } };
+mmg liftMotors{ { "lift",
+                  std::vector<amp::motor>{
+	                  amp::motor(3, pros::MotorGears::blue),
+	                  amp::motor(-13, pros::MotorGears::blue),
+	                  amp::motor(12, pros::MotorGears::rpm_200),
+	                  amp::motor(-2, pros::MotorGears::green) } } };
+mag liftAirs{};
 amp::objectSensors liftSensors{};
-void competition_initialize() {
-	mechanisms.emplace_back("lift", liftMotors, liftAirs, liftSensors);
+float height = 180;
+void mechInitialize() {
+	auto lift =
+	    mechanisms.try_emplace("lift", liftMotors, liftAirs, liftSensors);
+	lift.first->second.addState<amp::liftState>("lift", height);
+}
+/**
+ * Runs initialization code. This occurs as soon as the program is started.
+ *
+ * All other competition modes are blocked by initialize; it is recommended
+ * to keep execution time for this mode under a few seconds.
+ */
+void initialize() {
+	pros::lcd::initialize();
+	mechInitialize();
 }
 
 /**
- * Runs the user autonomous code. This function will be started in its own task
- * with the default priority and stack size whenever the robot is enabled via
- * the Field Management System or the VEX Competition Switch in the autonomous
- * mode. Alternatively, this function may be called in initialize or opcontrol
- * for non-competition testing purposes.
+ * Runs the user autonomous code. This function will be started in its own
+ * task with the default priority and stack size whenever the robot is
+ * enabled via the Field Management System or the VEX Competition Switch in
+ * the autonomous mode. Alternatively, this function may be called in
+ * initialize or opcontrol for non-competition testing purposes.
  *
  * If the robot is disabled or communications is lost, the autonomous task
- * will be stopped. Re-enabling the robot will restart the task, not re-start it
- * from where it left off.
+ * will be stopped. Re-enabling the robot will restart the task, not
+ * re-start it from where it left off.
  */
 void autonomous() {}
 
 /**
- * Runs the operator control code. This function will be started in its own task
- * with the default priority and stack size whenever the robot is enabled via
- * the Field Management System or the VEX Competition Switch in the operator
- * control mode.
+ * Runs the operator control code. This function will be started in its own
+ * task with the default priority and stack size whenever the robot is
+ * enabled via the Field Management System or the VEX Competition Switch in
+ * the operator control mode.
  *
- * If no competition control is connected, this function will run immediately
- * following initialize().
+ * If no competition control is connected, this function will run
+ * immediately following initialize().
  *
  * If the robot is disabled or communications is lost, the
- * operator control task will be stopped. Re-enabling the robot will restart the
- * task, not resume it from where it left off.
+ * operator control task will be stopped. Re-enabling the robot will restart
+ * the task, not resume it from where it left off.
  */
 void opcontrol() {
 	pros::Controller initialMaster(pros::E_CONTROLLER_MASTER);
 	amp::virtualController master;
 	opCommands.enqueue<amp::initController>(master);
+	opCommands.enqueue<amp::setState>("lift", "lift", bot);
 	opCommands.enqueue<amp::group_repeat_cmd>(
 	    amp::updateController(master, initialMaster),
 	    amp::tankDrive(master, bot),
+	    amp::runObjects(bot),
 	    amp::updateBot(bot));
 	while (true) {
 		opCommands.tick();
-
 		pros::delay(20);
 	}
 }

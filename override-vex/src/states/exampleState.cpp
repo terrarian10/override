@@ -12,7 +12,7 @@ namespace amp {
 		    std::unordered_map<std::string, std::vector<amp::airCylinder>>&
 		        airs,
 		    int exampleMod)
-		    : state("state", motors, airs)
+		    : state(motors, airs)
 		    , exampleMod(exampleMod) {}
 		void activate() override { motor("4", 2).set(exampleMod); }
 

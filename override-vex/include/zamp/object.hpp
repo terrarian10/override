@@ -19,13 +19,11 @@ namespace amp {
 	class object {
 	public:
 		explicit object( // Initialize it
-		    std::string mechName,
 		    std::unordered_map<std::string, std::vector<amp::motor>>& motors,
 		    std::unordered_map<std::string, std::vector<amp::airCylinder>>&
 		        airs,
 		    objectSensors& sensors)
-		    : mechName(std::move(mechName))
-		    , motors(motors)
+		    : motors(motors)
 		    , airs(airs)
 		    , sensors(sensors) {}
 
@@ -44,12 +42,11 @@ namespace amp {
 		// stuff because of funny inheritance messer-upery
 		template<typename T, typename... Args>
 		void addState(const std::string& id, Args&&... args) {
-			auto newState = std::make_unique<T>(
-			    id, motors, airs, std::forward<Args>(args)...);
+			auto newState =
+			    std::make_unique<T>(motors, airs, std::forward<Args>(args)...);
 
 			states.insert_or_assign(id, std::move(newState));
 		}
-		std::string getName() { return mechName; } // Self explanitory
 
 		// Sets active state, also pretty self explanitory
 		void setState(const std::string id) {
@@ -63,7 +60,10 @@ namespace amp {
 			activeState = id;
 		}
 
-		void update() { getActiveState().activate(); }
+		void update() {
+			getActiveState().gatherData();
+			getActiveState().activate();
+		}
 
 		amp::state& getActiveState() { return *states.at(activeState); }
 
@@ -74,7 +74,6 @@ namespace amp {
 	private:
 		objectSensors& sensors;
 
-		std::string mechName;
 		std::string activeState;
 
 		std::unordered_map<std::string, std::unique_ptr<amp::state>> states;

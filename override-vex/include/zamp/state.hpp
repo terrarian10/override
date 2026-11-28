@@ -8,13 +8,11 @@ namespace amp {
 	class state {
 	public:
 		explicit state(
-		    std::string id,
 		    std::unordered_map<std::string, std::vector<amp::motor>>& motors,
 		    std::unordered_map<std::string, std::vector<amp::airCylinder>>&
 		        airs)
 		    : airs(airs)
-		    , motors(motors)
-		    , id(std::move(id)) {};
+		    , motors(motors) {};
 
 		// How to properly die
 		virtual ~state() = default;
@@ -24,9 +22,6 @@ namespace amp {
 
 		// Gather le data or smth
 		virtual void gatherData() = 0;
-
-		// Whats my nameee whats my nameee
-		const std::string& getId() const { return id; }
 
 	protected:
 		// HE PROTECC from others. not the children. Its open to children.
@@ -48,6 +43,5 @@ namespace amp {
 		// Still in the  closet
 		std::unordered_map<std::string, std::vector<amp::airCylinder>>& airs;
 		std::unordered_map<std::string, std::vector<amp::motor>>& motors;
-		std::string id;
 	};
 }

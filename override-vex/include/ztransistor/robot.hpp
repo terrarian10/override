@@ -46,6 +46,19 @@ namespace amp {
 		std::string state;
 		std::string mech;
 	};
+	class runObjects : public amp::command {
+	public:
+		runObjects(amp::robot& robot)
+		    : robot(robot) {}
+		bool run() {
+			robot.updateMechs();
+			return true;
+		}
+
+	private:
+		amp::robot& robot;
+	};
+
 	class tankDrive : public amp::command {
 	public:
 		tankDrive(amp::virtualController& control, amp::robot& robot)
@@ -56,9 +69,7 @@ namespace amp {
 			robot.tank_drive(
 			    control.get_joystick(pros::E_CONTROLLER_ANALOG_LEFT_Y),
 			    control.get_joystick(pros::E_CONTROLLER_ANALOG_RIGHT_Y));
-			std::cout << control.get_joystick(pros::E_CONTROLLER_ANALOG_LEFT_Y)
-			          << control.get_joystick(pros::E_CONTROLLER_ANALOG_RIGHT_Y)
-			          << "\n";
+
 			return true;
 		}
 

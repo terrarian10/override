@@ -105,8 +105,6 @@ namespace amp {
 			for (auto& motor : rightWheels) {
 				toRet[motor.get(motorStats::PORT)] = motor.getAppliedVoltage();
 			}
-			std::cout << std::prev(toRet.end())->first << " "
-			          << std::prev(toRet.end())->second << "\n";
 			return toRet;
 		}
 

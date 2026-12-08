@@ -1,8 +1,9 @@
 
 #pragma once
 
+#include "pros/distance.hpp"
+#include "pros/rotation.hpp"
 #include "zamp/state.hpp"
-
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -12,7 +13,13 @@
 
 namespace amp {
 	// Sensors
-	struct objectSensors {};
+	struct objectSensors {
+		std::optional<pros::Distance> distanceSensor;
+		std::optional<pros::Distance> distanceSensor2;
+
+		std::optional<pros::Rotation> rotationSensor;
+		std::optional<pros::Rotation> rotationSensor2;
+	};
 
 	// WHy is this called object and not mechanism or subsystem oR SOMETHING. I
 	// named it tf am i doin
@@ -21,11 +28,9 @@ namespace amp {
 		explicit object( // Initialize it
 		    std::unordered_map<std::string, std::vector<amp::motor>>& motors,
 		    std::unordered_map<std::string, std::vector<amp::airCylinder>>&
-		        airs,
-		    objectSensors& sensors)
+		        airs)
 		    : motors(motors)
-		    , airs(airs)
-		    , sensors(sensors) {}
+		    , airs(airs) {}
 
 		// How to properly kill
 		virtual ~object() = default;
@@ -72,8 +77,6 @@ namespace amp {
 		std::unordered_map<std::string, std::vector<amp::airCylinder>>& airs;
 
 	private:
-		objectSensors& sensors;
-
 		std::string activeState;
 
 		std::unordered_map<std::string, std::unique_ptr<amp::state>> states;

@@ -11,12 +11,12 @@ namespace amp {
 		    (final.y - initial.y),
 		    (final.x - initial.x)); // Gets angle needed to point to a point
 	};
-	inline const std::double_t constrainAngle(std::double_t x) {
-		x = x * (amp::numbers::PI / 180);
-		x = fmod(x + amp::numbers::PI, 2 * amp::numbers::PI);
-		if (x < 0) x += 2 * amp::numbers::PI;
-		return (180 / amp::numbers::PI) *
-		       (x - amp::numbers::PI); // Constrains an angle to [-180, 180]
+	inline double constrainAngleDeg(double angle) {
+		angle = std::fmod(angle + 180.0, 360.0);
+
+		if (angle < 0) angle += 360.0;
+
+		return angle - 180.0;
 	}
 
 	inline double distanceTo(const amp::pose& a, const amp::pose& b) {
@@ -32,7 +32,8 @@ namespace amp {
 		                              // point
 		double distance = amp::distanceTo(chassisPose, target);
 		double targetAngle = amp::angleTo(chassisPose, target);
-		double angleErr = amp::constrainAngle(targetAngle - chassisPose.theta);
+		double angleErr =
+		    amp::constrainAngleDeg(targetAngle - chassisPose.theta);
 
 		// Controllers
 		double forward = distance * kp.first;

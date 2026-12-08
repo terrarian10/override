@@ -139,14 +139,14 @@ namespace amp {
 
 			double imuHeading = sensors.imu.get_heading();
 
-			double theta = amp::constrainAngle(
+			double theta = amp::constrainAngleDeg(
 			    90.0 - imuHeading); // useable theta for math
 
 			double dForward = forward - oldMovement.y;
 
 			double dSideways = sideways - oldMovement.x;
 
-			double dTheta = amp::constrainAngle(theta - oldMovement.theta);
+			double dTheta = amp::constrainAngleDeg(theta - oldMovement.theta);
 
 			double dThetaRad = dTheta * (std::numbers::pi / 180.0);
 
@@ -158,6 +158,15 @@ namespace amp {
 
 			double avgTheta = oldMovement.theta + dTheta / 2.0;
 
+			// Chord Correction Factor
+			double k = 1.0;
+
+			if (std::abs(dThetaRad) > 1e-6) {
+				k = 2.0 * std::sin(dThetaRad / 2.0) / dThetaRad;
+			}
+
+			dForward *= k;
+			dSideways *= k;
 			// How much the bots X has increased
 			double dx =
 			    dForward * std::cos(avgTheta * (amp::numbers::PI / 180)) +

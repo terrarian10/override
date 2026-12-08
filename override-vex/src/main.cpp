@@ -1,4 +1,5 @@
 #include "main.h"
+#include "pros/distance.hpp"
 #include "pros/imu.hpp"
 #include "pros/misc.h"
 #include "pros/misc.hpp"
@@ -10,9 +11,11 @@
 #include "zamp/odometry.hpp"
 #include "zamp/robot.hpp"
 #include "zamp/virtualController.hpp"
+#include "ztransistor/conditionals.hpp"
 #include "ztransistor/controller.hpp"
 #include "ztransistor/main.hpp"
 #include "ztransistor/robot.hpp"
+#include "ztransistor/standard.hpp"
 #include <unordered_map>
 #include <vector>
 using mmg = std::unordered_map<std::string, std::vector<amp::motor>>;
@@ -63,12 +66,11 @@ mmg liftMotors{ { "lift",
 	                  amp::motor(12, pros::MotorGears::rpm_200),
 	                  amp::motor(-2, pros::MotorGears::green) } } };
 mag liftAirs{};
-amp::objectSensors liftSensors{};
-float height = 180;
+pros::Distance clawDistance(8);
+float height = 30;
 void mechInitialize() {
-	auto lift =
-	    mechanisms.try_emplace("lift", liftMotors, liftAirs, liftSensors);
-	lift.first->second.addState<amp::liftState>("lift", height);
+	auto lift = mechanisms.try_emplace("lift", liftMotors, liftAirs);
+	lift.first->second.addState<amp::liftState>("lift", height, clawDistance);
 }
 /**
  * Runs initialization code. This occurs as soon as the program is started.
@@ -115,6 +117,14 @@ void opcontrol() {
 	opCommands.enqueue<amp::group_repeat_cmd>(
 	    amp::updateController(master, initialMaster),
 	    amp::tankDrive(master, bot),
+	    amp::conditional_cmd(amp::conditionals::getNewPress(
+	                             master, pros::E_CONTROLLER_DIGITAL_L1),
+		                     amp::standard::setV<float, float>(
+	                             height, []() { return height + 10.0f; })),
+	    amp::conditional_cmd(amp::conditionals::getNewPress(
+	                             master, pros::E_CONTROLLER_DIGITAL_L2),
+		                     amp::standard::setV<float, float>(
+	                             height, []() { return height - 10.0f; })),
 	    amp::runObjects(bot),
 	    amp::updateBot(bot));
 	while (true) {

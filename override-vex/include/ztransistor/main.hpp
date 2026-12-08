@@ -12,6 +12,24 @@ namespace amp {
 		virtual void quit() {}
 		virtual void force_quit() {}
 	};
+	class conditional_cmd : public command {
+	public:
+		template<typename U, typename T>
+		explicit conditional_cmd(U conditional, T&& inner_cmd)
+		    : inner(
+		          std::make_unique<std::decay_t<T>>(std::forward<T>(inner_cmd)))
+		    , conditional(std::make_unique<std::decay_t<U>>(
+		          std::forward<U>(conditional))) {}
+
+		bool run() override {
+			return (conditional->run()) ? inner->run()
+			                            : true; // Run the wrapped command
+		}
+
+	private:
+		std::unique_ptr<command> inner;
+		std::unique_ptr<command> conditional;
+	};
 	class repeat_cmd : public command {
 	public:
 		template<typename T>

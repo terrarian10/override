@@ -1,3 +1,4 @@
+#include "pros/distance.hpp"
 #include "zamp/airCylinder.hpp"
 #include "zamp/motor.hpp"
 #include "zamp/state.hpp"
@@ -12,24 +13,31 @@ namespace amp {
 		    std::unordered_map<std::string, std::vector<amp::motor>>& motors,
 		    std::unordered_map<std::string, std::vector<amp::airCylinder>>&
 		        airs,
-		    float& t_height)
+		    float& t_height,
+		    pros::Distance& distanceSensor)
 		    : state(motors, airs)
-		    , t_height(t_height) {
+		    , t_height(t_height)
+		    , distanceSensor(distanceSensor) {
 			for (auto& mot : motors["lift"]) {
 				mot.set_rotation(0);
 			}
+			error = distanceSensor.get_distance() / 10.0f;
 		}
 		void activate() override {
-			if (height < t_height - 160) {
+			if (height < t_height - 3) {
 				for (auto& v : getMotors()) {
 					for (auto& mot : v.second) {
-						mot.set(6000);
+						mot.set(12000);
 					}
 				}
-			} else if (height > t_height + 160) {
+			} else if (height > t_height + 3 && height > 2) {
 				for (auto& v : getMotors()) {
 					for (auto& mot : v.second) {
-						mot.set(-6000);
+						if (height > 15) {
+							mot.set(-12000);
+						} else {
+							mot.set(-6000);
+						}
 					}
 				}
 			} else {
@@ -43,13 +51,14 @@ namespace amp {
 			          << "Target Height: " << t_height << std::endl;
 		}
 		void gatherData() override {
-			height +=
-			    motor("lift", 0).get(motorStats::ROTATION) / 1000.0f + oldR;
+			height = distanceSensor.get_distance() / 10.0f; // 1700 to top
 		}
 
 	private:
 		float oldR = 0;
 		float& t_height;
 		float height = 0;
+		float error;
+		pros::Distance& distanceSensor;
 	};
 }

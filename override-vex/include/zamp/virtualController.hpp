@@ -31,8 +31,12 @@ namespace amp {
 		}
 		// Mess with newPress detection
 		void clearNewPress() { newPress.clear(); }
-		std::vector<pros::controller_digital_e_t> getNewPress() {
+		std::vector<pros::controller_digital_e_t> getNewPresses() {
 			return newPress;
 		}
+		bool getNewPress(pros::controller_digital_e_t key) {
+			return std::ranges::find(newPress, key) != newPress.end();
+		}
 	};
+
 }

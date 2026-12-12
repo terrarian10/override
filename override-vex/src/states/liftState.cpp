@@ -51,7 +51,14 @@ namespace amp {
 			          << "Target Height: " << t_height << std::endl;
 		}
 		void gatherData() override {
-			height = distanceSensor.get_distance() / 10.0f; // 1700 to top
+			if (distanceSensor.get_distance() < 200) {
+				height = distanceSensor.get_distance() / 10.0f - error;
+			} else {
+				height +=
+				    getMotors().at("lift").at(0).get(motorStats::ROTATION) /
+				    (93.8 / 1700); // 1700 to top
+			}
+			getMotors().at("lift").at(0).set_rotation(0);
 		}
 
 	private:

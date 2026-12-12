@@ -42,9 +42,8 @@ namespace amp {
 
 		// Take planned movements n make em real
 		void updateBot() {
-			for (auto& mot : chassis.getMotors()) {
-				pros::Motor(mot.first).move_voltage(mot.second);
-			}
+			chassis.runMotors();
+
 			for (auto& [_, obj] : mechs) {
 				for (auto& section : obj.motors) {
 					for (auto& mot : section.second) {

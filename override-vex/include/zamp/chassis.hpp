@@ -97,7 +97,7 @@ namespace amp {
 		}
 
 		// Returns ports and speeds
-		std::map<int, int> getMotors() {
+		std::map<int, int> getMotorNumerical() {
 			std::map<int, int> toRet;
 			for (auto& motor : leftWheels) {
 				toRet[motor.get(motorStats::PORT)] = motor.getAppliedVoltage();
@@ -106,6 +106,17 @@ namespace amp {
 				toRet[motor.get(motorStats::PORT)] = motor.getAppliedVoltage();
 			}
 			return toRet;
+		}
+
+		// Run motors at speeds
+		void runMotors() {
+			std::map<int, int> toRet;
+			for (auto& motor : leftWheels) {
+				motor.setObject();
+			}
+			for (auto& motor : rightWheels) {
+				motor.setObject();
+			}
 		}
 
 		// Sets the chassis pose
